@@ -1,5 +1,7 @@
-const GEMINI_API_KEY = "AQ.Ab8RN6IZE4n1pggWopOwHEzd9Be99fhYVjhgk3gAIhKRd6fvzg";
-const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+const OPENROUTER_API_KEY = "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";
+const OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
+const OPENROUTER_TEXT_MODEL = "meta-llama/llama-3.3-70b-instruct:free";
+const OPENROUTER_VISION_MODEL = "google/gemini-2.0-flash-exp:free";
 
 // Anatomical region coordinates & colors for the 100-point brain map
 const BRAIN_REGIONS = {
@@ -195,11 +197,13 @@ extractTextBtn.addEventListener("click", async () => {
   ocrStatus.textContent = "Görseldeki metin okunuyor...";
   extractTextBtn.disabled = true;
   try {
-    const text = await callGemini({
-      contents: [{
-        parts: [
-          { text: "Bu görseldeki şiiri veya edebi metni Türkçe karakterlere dikkat ederek satır satır metin olarak çıkar. Sadece metni döndür, başka açıklama ekleme." },
-          { inline_data: { mime_type: state.uploadedImageMime, data: state.uploadedImageBase64 } }
+    const text = await callOpenRouter({
+      model: OPENROUTER_VISION_MODEL,
+      messages: [{
+        role: "user",
+        content: [
+          { type: "text", text: "Bu görseldeki şiiri veya edebi metni Türkçe karakterlere dikkat ederek satır satır metin olarak çıkar. Sadece metni döndür, başka açıklama ekleme." },
+          { type: "image_url", image_url: { url: `data:${state.uploadedImageMime};base64,${state.uploadedImageBase64}` } }
         ]
       }]
     });
@@ -213,12 +217,26 @@ extractTextBtn.addEventListener("click", async () => {
   }
 });
 
-// Gemini API Helper
-async function callGemini(payload) {
-  const res = await fetch(GEMINI_ENDPOINT, {
+// OpenRouter API Helper
+async function callOpenRouter({ model = OPENROUTER_TEXT_MODEL, messages, jsonMode = false }) {
+  if (!OPENROUTER_API_KEY || OPENROUTER_API_KEY === "BURAYA_OPENROUTER_API_KEYINIZI_YAZIN") {
+    throw new Error("Lütfen app.js dosyasının en üstündeki OPENROUTER_API_KEY alanına kendi anahtarınızı yazın.");
+  }
+
+  const body = { model, messages };
+  if (jsonMode) {
+    body.response_format = { type: "json_object" };
+  }
+
+  const res = await fetch(OPENROUTER_ENDPOINT, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
+      "HTTP-Referer": window.location.origin,
+      "X-Title": "Noro-Edebiyat Asistani"
+    },
+    body: JSON.stringify(body)
   });
 
   if (!res.ok) {
@@ -227,11 +245,11 @@ async function callGemini(payload) {
   }
 
   const data = await res.json();
-  const candidate = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!candidate) {
+  const content = data.choices?.[0]?.message?.content;
+  if (!content) {
     throw new Error("Yapay zekadan geçerli bir yanıt alınamadı.");
   }
-  return candidate;
+  return content;
 }
 
 function parseJsonResponse(rawText) {
@@ -290,9 +308,9 @@ Metin:
 ${text}
 """`;
 
-    const raw = await callGemini({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: "application/json" }
+    const raw = await callOpenRouter({
+      messages: [{ role: "user", content: prompt }],
+      jsonMode: true
     });
 
     const result = parseJsonResponse(raw);
@@ -463,9 +481,9 @@ Yanıtı SADECE aşağıdaki JSON formatında döndür:
 }`;
 
   try {
-    const raw = await callGemini({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: "application/json" }
+    const raw = await callOpenRouter({
+      messages: [{ role: "user", content: prompt }],
+      jsonMode: true
     });
     const data = parseJsonResponse(raw);
 
