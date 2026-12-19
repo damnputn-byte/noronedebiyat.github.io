@@ -1,4 +1,4 @@
-const GEMINI_API_KEY = "AQ.Ab8RN6LZdKBNbhNyr7Q84b28AzgkNIRz1Mrc5dSaeFsGWxWzYQ";
+const GEMINI_API_KEY = "AQ.Ab8RN6IZE4n1pggWopOwHEzd9Be99fhYVjhgk3gAIhKRd6fvzg";
 const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
 
 // Anatomical region coordinates & colors for the 100-point brain map
