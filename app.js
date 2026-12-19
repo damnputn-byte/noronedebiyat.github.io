@@ -27,6 +27,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const poemSummaryText = document.getElementById('poem-summary-text');
   const brainDotsLayer = document.getElementById('brain-dots-layer');
   const emotionList = document.getElementById('emotion-list');
+  const emotionTableBody = document.getElementById('emotion-table-body');
+  const totalPointsBadge = document.getElementById('total-points-badge');
   const infoRegionBadge = document.getElementById('info-region-badge');
   const infoEmotionTitle = document.getElementById('info-emotion-title');
   const infoPercent = document.getElementById('info-percent');
@@ -153,20 +155,37 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Analiz Et Butonu
-  btnAnalyze.addEventListener('click', () => {
+  btnAnalyze.addEventListener('click', async () => {
     const text = getActiveText();
     if (!text) {
       alert('Lütfen analiz etmek için bir şiir veya edebi metin girin.');
       return;
     }
 
-    currentAnalysis = analyzeLiteraryText(text);
-    renderScreen2(currentAnalysis);
-    renderDictionary(currentAnalysis.dictionary);
+    const originalLabel = btnAnalyze.textContent;
+    btnAnalyze.disabled = true;
+    btnAnalyze.textContent = 'Analiz Ediliyor...';
 
-    navStep2.disabled = false;
-    navStep3.disabled = false;
-    showScreen('screen-2');
+    try {
+      currentAnalysis = await analyzeLiteraryText(text);
+
+      if (currentAnalysis.mode === 'dictionary_lookup') {
+        renderDictionary(currentAnalysis.dictionary);
+        navStep3.disabled = false;
+        showScreen('screen-3');
+        return;
+      }
+
+      renderScreen2(currentAnalysis);
+      renderDictionary(currentAnalysis.dictionary);
+
+      navStep2.disabled = false;
+      navStep3.disabled = false;
+      showScreen('screen-2');
+    } finally {
+      btnAnalyze.disabled = false;
+      btnAnalyze.textContent = originalLabel;
+    }
   });
 
   // Bilgi Kutusunu Güncelle
@@ -176,19 +195,20 @@ document.addEventListener('DOMContentLoaded', () => {
     infoRegionBadge.style.background = `${regionData.color}22`;
     infoEmotionTitle.textContent = regionData.emotion;
     infoPercent.textContent = `%${regionData.percent}`;
-    infoFocus.textContent = `Analiz Odağı: ${regionData.focus}. Bu bölgede toplam 100 noktadan ${regionData.percent} adet ışıklı nokta yer almaktadır.`;
+    infoFocus.textContent = `${regionData.reason} (${regionData.points} nokta • Odak: ${regionData.focus})`;
   }
 
   // Ekran 2: 100 Noktalı Beyin Haritası Çizimi
   function renderScreen2(analysis) {
     poemSummaryText.textContent = analysis.summary;
+    totalPointsBadge.textContent = `Toplam: ${analysis.totalPoints}/100 nokta`;
     brainDotsLayer.innerHTML = '';
     emotionList.innerHTML = '';
+    emotionTableBody.innerHTML = '';
 
     // 100 noktayı bölgelere dağıt
-    analysis.distribution.forEach((item) => {
-      for (let i = 0; i < item.percent; i++) {
-        // Elips içinde rastgele ama dengeli dağılım
+    analysis.emotions.forEach((item) => {
+      for (let i = 0; i < item.points; i++) {
         const angle = Math.random() * Math.PI * 2;
         const radius = Math.sqrt(Math.random());
         const x = item.cx + Math.cos(angle) * item.rx * radius;
@@ -222,10 +242,21 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
       li.addEventListener('click', () => updateInfoBox(item));
       emotionList.appendChild(li);
+
+      // Standart Duygu Dağılımı Tablosu satırı
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong style="color:${item.color};">${item.emotion}</strong></td>
+        <td>%${item.percent}</td>
+        <td>${item.points}</td>
+        <td>${item.region}</td>
+        <td>${item.reason}</td>
+      `;
+      emotionTableBody.appendChild(tr);
     });
 
     // Varsayılan olarak en yüksek yüzdeli duyguyu bilgi kutusunda göster
-    const topRegion = [...analysis.distribution].sort((a, b) => b.percent - a.percent)[0];
+    const topRegion = [...analysis.emotions].sort((a, b) => b.percent - a.percent)[0];
     if (topRegion) updateInfoBox(topRegion);
   }
 
@@ -239,8 +270,10 @@ document.addEventListener('DOMContentLoaded', () => {
       card.className = 'dict-card';
       card.innerHTML = `
         <div class="dict-word">${entry.word}</div>
-        <div class="dict-origin">${entry.origin}</div>
-        <p class="dict-meaning">${entry.meaning}</p>
+        <div class="dict-origin">Kökeni: ${entry.origin}</div>
+        <p class="dict-meaning"><strong>Günümüz Türkçesi:</strong> ${entry.meaning}</p>
+        <p class="dict-context"><strong>Bağlamsal Anlamı:</strong> ${entry.contextMeaning || '—'}</p>
+        <p class="dict-example"><strong>Örnek Cümle:</strong> ${entry.example || '—'}</p>
       `;
       dictGrid.appendChild(card);
     });
@@ -256,4 +289,4 @@ document.addEventListener('DOMContentLoaded', () => {
     );
     renderDictionary(filtered);
   });
-})
+});
