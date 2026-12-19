@@ -247,11 +247,33 @@
 
           <!-- 6 Duygu Dağılım Listesi -->
           <div class="distribution-card">
-            <h4>Duygu Dağılımı (Toplam 100 Puan)</h4>
+            <div class="dist-header">
+              <h4>Duygu Dağılımı</h4>
+              <span class="total-badge" id="total-points-badge">Toplam: 100/100 nokta</span>
+            </div>
             <ul id="emotion-list" class="emotion-list"></ul>
           </div>
         </aside>
       </div>
+
+      <!-- Standart Duygu Dağılımı Tablosu -->
+      <section class="table-card" aria-label="Duygu Dağılımı Tablosu">
+        <h3>Duygu Dağılımı Tablosu</h3>
+        <div class="table-wrap">
+          <table class="emotion-table">
+            <thead>
+              <tr>
+                <th>Duygu</th>
+                <th>Yüzde</th>
+                <th>Nokta Sayısı</th>
+                <th>Beyin Bölgesi</th>
+                <th>Kısa Açıklama</th>
+              </tr>
+            </thead>
+            <tbody id="emotion-table-body"></tbody>
+          </table>
+        </div>
+      </section>
 
       <!-- Bilimsel Not -->
       <div class="scientific-note">
