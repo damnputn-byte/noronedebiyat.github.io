@@ -255,7 +255,7 @@ function detectInputMode(text) {
 }
 
 // Buraya kendi Gemini API anahtarınızı yazın (ör. 'AIzaSy...')
-const GEMINI_API_KEY = 'AQ.Ab8RN6Ke1-ZHGrthwf8e1t9ejGeMm2_8hmLsMe18AFvKIfu_EQ';
+const GEMINI_API_KEY = 'AQ.Ab8RN6LZdKBNbhNyr7Q84b28AzgkNIRz1Mrc5dSaeFsGWxWzYQ';
 
 function getGeminiApiKey() {
   return GEMINI_API_KEY.trim();
