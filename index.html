@@ -44,6 +44,22 @@
         </p>
       </section>
 
+      <section class="api-key-bar">
+        <div class="api-key-info">
+          <span class="api-key-label">🔑 Gemini API Anahtarı</span>
+          <span id="api-key-status" class="api-key-status">Kayıtlı değil</span>
+        </div>
+        <div class="api-key-controls">
+          <input
+            type="password"
+            id="api-key-input"
+            placeholder="AIzaSy... (yalnızca tarayıcınızda saklanır)"
+            autocomplete="off"
+          />
+          <button type="button" id="save-api-key-btn" class="secondary-btn">Kaydet</button>
+        </div>
+      </section>
+
       <section class="input-card">
         <div class="input-tabs" role="tablist">
           <button class="tab-btn active" data-tab="text" role="tab" aria-selected="true">
