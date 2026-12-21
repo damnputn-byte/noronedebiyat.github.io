@@ -5,7 +5,7 @@ function getGeminiEndpoint() {
   if (!key) {
     throw new Error("Lütfen önce Gemini API anahtarınızı (AIzaSy...) girip Kaydet'e basın.");
   }
-  return `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+  return `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`;
 }
 
 // Anatomical region coordinates & colors for the 100-point brain map
