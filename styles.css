@@ -162,6 +162,56 @@ body {
   font-size: 1rem;
 }
 
+.api-key-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.api-key-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.api-key-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.api-key-status {
+  font-size: 0.78rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(251, 113, 133, 0.14);
+  color: #fecdd3;
+}
+
+.api-key-status.saved {
+  background: rgba(52, 211, 153, 0.14);
+  color: #6ee7b7;
+}
+
+.api-key-controls {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  min-width: 240px;
+  max-width: 460px;
+}
+
+.api-key-controls input {
+  padding: 9px 12px;
+  font-size: 0.88rem;
+}
+
 .input-card, .summary-card, .brain-card, .breakdown-card, .dict-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
